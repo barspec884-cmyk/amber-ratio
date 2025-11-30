@@ -1,0 +1,488 @@
+﻿<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Amber Ratio — ABV & Ounce Converter</title>
+
+<style>
+/* ====== 共通スタイル ====== */
+* {
+  box-sizing: border-box;
+}
+body {
+  font-family: 'Noto Sans JP', sans-serif;
+  background: radial-gradient(circle at center, #5a2b08, #2b1a09 70%, #100502 100%);
+  color: #fff;
+  margin: 0;
+  padding: 20px;
+  text-align: center;
+}
+/* タイトルロゴのデザイン調整 */
+h1 {
+  font-size: 1.8rem;
+  margin: 10px 0 6px;
+  letter-spacing: 0.05em;
+  font-weight: 700;
+  background: linear-gradient(135deg, #ffdf8b 20%, #d4af37 80%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+}
+
+.section-title {
+  margin-top: 40px;
+  margin-bottom: 10px;
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: #e0e0e0;
+}
+
+/* ===== ボックス共通 ===== */
+.box {
+  background: rgba(255,255,255,0.08);
+  padding: 20px;
+  border-radius: 14px;
+  width: 90%;
+  max-width: 580px;
+  margin: 20px auto;
+  box-shadow: 0 0 14px rgba(255,200,150,0.25);
+  backdrop-filter: blur(6px);
+}
+
+/* -------------------------------------------------- */
+/* ★ スマホ最適化：入力欄ズレ防止 & スタイル     */
+/* -------------------------------------------------- */
+
+input[type="number"] {
+  -webkit-appearance: none;
+  appearance: none;
+  font-size: 16px; /* iOSズーム防止 */
+}
+
+.field-box {
+  background: rgba(255,255,255,0.10);
+  padding: 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,0.20);
+  margin-bottom: 12px;
+  box-sizing: border-box;
+}
+.field-box label {
+  font-size: 0.85rem;
+  opacity: 0.85;
+  display: block;
+  margin-bottom: 5px;
+  text-align: left;
+}
+
+.field-box input {
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: rgba(255,255,255,0.86);
+  border: 1px solid rgba(255,255,255,0.40);
+  box-sizing: border-box;
+  line-height: 1.2;
+  color: #000;
+  font-weight: 500;
+  font-family: monospace; /* 数字を見やすく */
+}
+
+/* ===== レイアウト（Flex系） ===== */
+
+.row-flex {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+}
+.row-flex .field-box {
+  flex: 1;
+  margin-bottom: 0;
+}
+
+.row3 {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.row3 .field-box {
+  flex: 1;
+  min-width: 100px;
+  margin-bottom: 0;
+}
+
+/* -------------------------------------------------- */
+/* ★ メディアクエリ（スマホ用レイアウト変更）     */
+/* -------------------------------------------------- */
+
+@media (max-width: 600px) {
+  .row-flex {
+    flex-direction: column;
+    gap: 10px;
+  }
+  .row-flex .field-box {
+    flex: 1 1 100%;
+    margin-bottom: 0;
+  }
+  td {
+    padding: 8px 0;
+    display: block;
+    width: 100%;
+    border-bottom: 1px dashed rgba(255,255,255,0.1);
+  }
+  .btn-sub.btn-mini {
+    width: 100%;
+    margin-top: 5px;
+    padding: 8px;
+  }
+}
+
+@media (max-width: 600px) {
+  .row3 {
+    flex-direction: column;
+    gap: 10px;
+  }
+  .row3 .field-box {
+    width: 100%;
+  }
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+/* ===== Buttons ===== */
+.btn-row {
+  display: flex;
+  gap: 8px;
+  margin: 10px 0 12px;
+}
+button {
+  border: none;
+  padding: 10px;
+  border-radius: 999px;
+  font-size: .85rem;
+  font-weight: 600;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn-main {
+  flex: 1;
+  background: linear-gradient(135deg, #f5a623, #ffdf8b);
+  color: #3b2203;
+  box-shadow: 0 8px 18px rgba(245,166,35,.4);
+}
+.btn-main:active {
+  transform: scale(0.98);
+}
+.btn-sub {
+  flex: 0 0 auto;
+  min-width: 90px;
+  background: #252525;
+  color: #bbb;
+  border: 1px solid #333;
+}
+.btn-sub.btn-mini {
+  padding: 5px 10px;
+  font-size: .8rem;
+}
+
+/* ===== Quick Buttons ===== */
+.quick-btns {
+  margin-top: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+}
+.quick-btns button {
+  background: #d1862e;
+  color: #fff;
+  padding: 10px 14px;
+  border-radius: 10px;
+  transition: transform .15s;
+}
+.quick-btns button:active {
+  transform: scale(.92);
+}
+
+/* ===== Result ===== */
+.result-card {
+  margin-top: 6px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(0,0,0,.5);
+  border: 1px solid #444;
+  text-align: left;
+}
+.result-main {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #ffdf8b; /* 結果を目立たせるゴールド */
+  text-align: center;
+  margin-bottom: 4px;
+}
+.result-sub {
+  font-size: .85rem;
+  color: #ccc;
+  text-align: center;
+}
+.badge {
+  display: inline-block;
+  padding: 4px 10px;
+  background: rgba(245,166,35,.16);
+  color: #ffdba0;
+  border-radius: 999px;
+  font-size: .7rem;
+  margin-bottom: 8px;
+}
+
+/* -------------------------------------------------- */
+/* Tutorial Modal                  */
+/* -------------------------------------------------- */
+
+#tutorialOverlay {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0,0,0,0.55);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  display: none;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+}
+
+#tutorialModal {
+  width: 90%;
+  max-width: 420px;
+  padding: 22px 20px;
+  border-radius: 22px;
+  background: linear-gradient(135deg, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0.08) 40%, rgba(255,255,255,0.04) 100%);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  box-shadow: 0 4px 30px rgba(255,180,120,0.3), inset 0 0 18px rgba(255,200,150,0.15);
+  border: 1.4px solid rgba(255,255,255,0.22);
+  text-align: center;
+}
+
+#tutorialModal h2 {
+  font-size: 1.28rem;
+  margin-bottom: 14px;
+  font-weight: 700;
+  color: #ffe5c4;
+  text-shadow: 0 2px 6px rgba(0,0,0,0.35);
+}
+#tutorialModal p {
+  font-size: 0.95rem;
+  opacity: 0.95;
+  margin-bottom: 10px;
+  line-height: 1.45;
+}
+
+.tBtn {
+  margin-top: 14px;
+  padding: 12px 16px;
+  border: none;
+  border-radius: 999px;
+  font-size: 1rem;
+  cursor: pointer;
+  width: 100%;
+  font-weight: 700;
+  background: linear-gradient(135deg,#ffcc85,#ffdfb0);
+  color: #3b2203;
+  box-shadow: 0 4px 14px rgba(255,200,140,0.45), 0 2px 4px rgba(0,0,0,0.4);
+}
+.tBtn:active {
+  transform: scale(.96);
+}
+.tBtn.close {
+  background: linear-gradient(135deg,#d58839,#ffbb6c);
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(255,150,80,0.40), 0 2px 4px rgba(0,0,0,0.45);
+}
+
+</style>
+</head>
+<body>
+
+<h1>Amber Ratio</h1>
+
+<div id="tutorialOverlay">
+  <div id="tutorialModal">
+    <div class="tutorial-page" id="tPage1">
+      <h2>ようこそ Amber Ratio へ</h2>
+      <p>ここでは <b>ウイスキー度数（ABV)の合成計算</b> と<br> <b>Ounce ⇄ ml ⇄ cc の双方向換算</b> ができます。</p>
+      <button class="tBtn" onclick="nextTutorial(2)">次へ →</button>
+    </div>
+    <div class="tutorial-page" id="tPage2" style="display:none;">
+      <h2>操作方法のポイント</h2>
+      <p>・左は <b>ABVの合成計算</b><br>（複数の原酒をブレンドするときに使用）</p>
+      <p>・右は <b>ml ⇄ US/UK fl oz の換算</b><br>（どちらから入力しても自動計算）</p>
+      <button class="tBtn close" onclick="closeTutorial()">OK！ はじめる</button>
+    </div>
+  </div>
+</div>
+
+<div class="section-title">ABV Blending</div>
+<div class="box">
+  <div class="badge">空欄は無視されます</div>
+  <table>
+    <tbody id="alcTbody">
+      </tbody>
+  </table>
+  <div class="btn-row">
+    <button class="btn-main" id="calcBtn">計算する (Calculate)</button>
+    <button class="btn-sub" id="addRowBtn">＋ 行追加</button>
+  </div>
+  <div class="result-card">
+    <div class="result-main" id="resultMain">合成後の度数：– %</div>
+    <div class="result-sub" id="resultSub">総量：– ml / 純アルコール：– ml</div>
+  </div>
+</div>
+
+<div class="section-title">Unit Converter</div>
+<div class="box">
+  <div class="row3">
+    <div class="field-box">
+      <label>ml（= cc）</label>
+      <input type="number" id="mlInput" oninput="fromML()" inputmode="decimal">
+    </div>
+    <div class="field-box">
+      <label>US fl oz（アメリカ）</label>
+      <input type="number" id="usInput" oninput="fromUS()" inputmode="decimal">
+    </div>
+    <div class="field-box">
+      <label>UK fl oz（イギリス）</label>
+      <input type="number" id="ukInput" oninput="fromUK()" inputmode="decimal">
+    </div>
+  </div>
+  <div class="quick-btns">
+    <button onclick="setML(30)">30 ml</button>
+    <button onclick="setML(45)">45 ml</button>
+    <button onclick="setML(60)">60 ml</button>
+    <button onclick="setML(90)">90 ml</button>
+    <button onclick="setML(120)">120 ml</button>
+    <button onclick="setML(180)">180 ml</button>
+  </div>
+</div>
+
+<script>
+/* Tutorial Logic (Key updated for new name) */
+function showTutorial() {
+  if (!localStorage.getItem("amberRatio_tutorialDone")) {
+    document.getElementById("tutorialOverlay").style.display = "flex";
+  }
+}
+function nextTutorial(page) {
+  document.getElementById("tPage1").style.display = (page === 1 ? "block" : "none");
+  document.getElementById("tPage2").style.display = (page === 2 ? "block" : "none");
+}
+function closeTutorial() {
+  document.getElementById("tutorialOverlay").style.display = "none";
+  localStorage.setItem("amberRatio_tutorialDone", "yes");
+}
+window.addEventListener("load", showTutorial);
+
+/* Ounce Logic */
+function fromML() {
+  const ml = parseFloat(document.getElementById("mlInput").value) || 0;
+  document.getElementById("usInput").value = (ml / 29.5735).toFixed(3);
+  document.getElementById("ukInput").value = (ml / 28.4131).toFixed(3);
+}
+function fromUS() {
+  const us = parseFloat(document.getElementById("usInput").value) || 0;
+  const ml = us * 29.5735;
+  document.getElementById("mlInput").value = ml.toFixed(1);
+  document.getElementById("ukInput").value = (ml / 28.4131).toFixed(3);
+}
+function fromUK() {
+  const uk = parseFloat(document.getElementById("ukInput").value) || 0;
+  const ml = uk * 28.4131;
+  document.getElementById("mlInput").value = ml.toFixed(1);
+  document.getElementById("usInput").value = (ml / 29.5735).toFixed(3);
+}
+function setML(v) {
+  document.getElementById("mlInput").value = v;
+  fromML();
+}
+fromML();
+
+/* ABV Logic */
+(function(){
+  const tbody = document.getElementById("alcTbody");
+  const calcBtn = document.getElementById("calcBtn");
+  const addRowBtn = document.getElementById("addRowBtn");
+  const resultMain = document.getElementById("resultMain");
+  const resultSub = document.getElementById("resultSub");
+
+  function createRowHTML(abv = '', vol = '') {
+    return `
+      <td>
+        <div class="row-flex">
+          <div class="field-box">
+            <label>度数 ABV (%)</label>
+            <input type="number" step="0.1" value="${abv}" inputmode="decimal" placeholder="0">
+          </div>
+          <div class="field-box">
+            <label>量 Volume (ml)</label>
+            <input type="number" step="0.1" value="${vol}" inputmode="decimal" placeholder="0">
+          </div>
+        </div>
+        <div style="text-align:right;">
+           <button class="btn-sub btn-mini delete-row">行を削除 ✕</button>
+        </div>
+      </td>
+    `;
+  }
+
+  function addRow(abv, vol){
+    const tr = document.createElement("tr");
+    tr.className = "alc-row";
+    tr.innerHTML = createRowHTML(abv, vol);
+    tbody.appendChild(tr);
+
+    tr.querySelector(".delete-row").addEventListener("click", () => {
+      tbody.removeChild(tr);
+    });
+  }
+
+  // 初期表示のサンプル
+  addRow(43, 30);
+  addRow(50, 30);
+  addRow(47, 45);
+
+  addRowBtn.addEventListener("click", () => addRow('', ''));
+
+  calcBtn.addEventListener("click", () => {
+    let totalVol = 0, totalPure = 0;
+    tbody.querySelectorAll(".alc-row").forEach(row => {
+      const inputs = row.querySelectorAll("input");
+      const abv = parseFloat(inputs[0].value);
+      const vol = parseFloat(inputs[1].value);
+
+      if (!isNaN(abv) && !isNaN(vol) && vol > 0) {
+        totalVol += vol;
+        totalPure += (abv/100) * vol;
+      }
+    });
+
+    if (totalVol <= 0) {
+      resultMain.textContent = "合成後の度数：– %";
+      resultSub.textContent  = "総量：– ml / 純アルコール：– ml";
+      return;
+    }
+
+    const finalAbv = (totalPure / totalVol * 100).toFixed(2);
+    resultMain.textContent = `合成後の度数：${finalAbv} %`;
+    resultSub.textContent  = `総量：${totalVol} ml / 純アルコール：約 ${totalPure.toFixed(1)} ml`;
+  });
+})();
+</script>
+</body>
+</html>
